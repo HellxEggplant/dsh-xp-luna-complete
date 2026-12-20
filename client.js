@@ -1913,8 +1913,9 @@ html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"]:hover:not(
             const kind = el.getAttribute('data-chat-flow-kind')
             if (!kind) return
             if (kind === 'user' || kind === 'steering') {
-              if (!sendIntent) return
-              sendIntent = false
+              // A new user/steering message arms the incoming alert. Do not
+              // depend on a click/key marker: queued sends and HMR can lose
+              // that transient state.
               awaitingTurn = el.getAttribute('data-chat-turn') || ''
             } else if (kind === 'assistant-step' && el.getAttribute('data-chat-group-part') === 'response') {
               if (awaitingTurn === null) return
@@ -1947,8 +1948,7 @@ html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"]:hover:not(
             document.removeEventListener('click', onClick, true)
             document.removeEventListener('keydown', onKeyDown, true)
           }
-        }, 'dsh-qq-chat: message sounds')
-      },
+        }, 'dsh-qq-chat: message sounds')      },
     }
     })()
 
