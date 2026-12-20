@@ -1462,9 +1462,12 @@ body {
 /* dsh-qq-chat — old QQ (2006-era) conversation-area dressing.
    Scoped to html[data-dsh-qq-chat]; every rule disappears when the plugin is off. */
 
+/* Keep the old-QQ pale-blue tint but leave it translucent so the XP Luna
+   window material (opacity / window blur / desktop blur settings) shows
+   through instead of being painted over by an opaque backdrop. */
 html[data-dsh-qq-chat] [data-conversation-region="chat"] {
-  background-color: #eef6ff !important;
-  background-image: linear-gradient(180deg, #e4effe 0%, #f5faff 44%, #edf5ff 100%) !important;
+  background-color: rgba(238, 246, 255, 0.18) !important;
+  background-image: linear-gradient(180deg, rgba(228, 239, 254, 0.28) 0%, rgba(245, 250, 255, 0.20) 44%, rgba(237, 245, 255, 0.25) 100%) !important;
 }
 
 /* The little "talking to" strip at the top of an old IM chat window. */
