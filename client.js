@@ -960,6 +960,218 @@ body {
     '宋体', SimSun, 'Songti SC', 'PingFang SC' !important;
 }
 
+
+/* ---- XP Start menu: the expanded sidebar --------------------------------
+   Reference: the Windows XP Luna Start menu. The expanded sidebar keeps its
+   live DSH controls but is painted as the Start menu: a blue identity header,
+   a white two-pane body (global panels at left, workspace/session browser at
+   right) and the blue log-off bar (the settings seat). The old taskbar rule
+   earlier in this sheet remains the collapsed-rail fallback. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child {
+  box-sizing: border-box;
+  border: 2px solid #0A4DBF;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: #0A4DBF;
+  box-shadow: 3px 0 14px rgba(0, 0, 0, 0.30), inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+  overflow: hidden;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-slot="sidebar"] > div[class*="_root"] {
+  padding: 0;
+  color: #172B4D;
+  background-color: #FFFFFF;
+  background-image: linear-gradient(180deg, #2E80E5 0, #0E55C4 32px, #0A49B3 84px, #FFFFFF 84px);
+  background-repeat: no-repeat;
+  background-size: 100% 84px;
+  --dsw-specific-sidebar-fill: #FFFFFF;
+  --dsw-alias-label-primary: #172B4D;
+  --dsw-alias-label-primary-dimmed: #172B4D;
+  --dsw-alias-label-secondary: #365172;
+  --dsw-alias-label-tertiary: #5B6F8E;
+  --dsw-alias-label-caption: #6B7C95;
+  --dsw-alias-label-dimmed: #A0B0C5;
+  --dsw-alias-brand-text: #003399;
+  --dsw-alias-link: #003399;
+  --dsw-alias-menu-icon: #264C77;
+  --dsw-alias-border-l1: #C9D9ED;
+  --dsw-alias-border-l2: #A8C4E5;
+  --dsw-alias-border-l3: #78A4DC;
+  --dsw-alias-border-l4: #447CC8;
+  --dsw-alias-interactive-bg-hover: #D5E7FC;
+  --dsw-alias-interactive-bg-active: #BFD9F9;
+  --dsw-alias-interactive-bg-hover-solid: #D5E7FC;
+  --dsw-alias-interactive-bg-hover-accent: #C0DCFB;
+  --dsw-alias-bg-layer-1: #FFFFFF;
+  --dsw-alias-bg-layer-2: #E8F2FE;
+  --dsw-alias-bg-layer-3: #D4E7FB;
+  --dsw-alias-bg-overlay: #F4F9FF;
+  --dsw-alias-bg-module-platform: #E1EFFC;
+  --dsw-alias-bg-multi-select: #D1E6FC;
+  --dsw-alias-bg-skeleton: #E9F1FA;
+  --dsw-specific-input-major: #FFFFFF;
+  --dsw-specific-selector: #E8F3FF;
+  --dsw-specific-sidebar-nav-item-active: #BBD7F7;
+  --dsw-specific-sidebar-nav-item-active-accent: #2256A8;
+  --dsw-alias-settings-card-fill: #F5F9FF;
+  --dsw-alias-settings-card-stroke: #A9C5E9;
+  --dsw-alias-button-elevated-fill: #FFFFFF;
+  --dsw-alias-button-floating-fill: #FFFFFF;
+  --dsw-alias-button-floating-hover: #ECF5FF;
+  --dsw-alias-button-ghost-active-fill: #BAD7F8;
+  --dsw-alias-button-ghost-active-hover: #D0E4FB;
+  --dsw-alias-state-business-primary: #2256A8;
+  --dsw-alias-focus-ring-color: #2256A8;
+}
+/* The macOS strip (window traffic lights + collapse toggle) and the identity
+   row share the blue title band. Keep the toggle white on blue. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_topStrip"] {
+  color: #FFFFFF;
+  --dsw-alias-label-secondary: #FFFFFF;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.20);
+  background: transparent;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_logoRow"] {
+  height: 44px;
+  padding: 0 8px;
+  margin-top: -12px;
+  color: #FFFFFF;
+  background: transparent;
+  --dsw-alias-brand-text: #FFFFFF;
+  --dsw-alias-label-primary: #FFFFFF;
+  --dsw-alias-label-primary-inverted: #0B2E63;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.20);
+}
+/* Whale mark as the square Start-menu user picture. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandIdentity"] { height: 44px; gap: 9px; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandMark"] {
+  width: 42px;
+  height: 42px;
+  border: 2px solid #FFFFFF;
+  border-radius: 5px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #A9D4FF 0%, #3A86E8 46%, #1550B4 100%);
+  box-shadow: 0 0 0 1px #0A3D9F, 2px 2px 4px rgba(0, 0, 0, 0.32);
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandMark"] svg { width: 30px; height: 30px; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"] { height: 44px; font-size: 20px; letter-spacing: 0.03em; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.45); }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"][data-xp-start-user] {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  line-height: 20px;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"][data-xp-start-user]::after {
+  content: attr(data-xp-start-user);
+  color: #DCEBFF;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 13px;
+  letter-spacing: 0;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"] svg { max-height: 28px; }
+/* New Session: the top white Start-menu entry. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSessionRow"] {
+  margin: 0;
+  padding: 4px 8px 5px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #B7CFEF;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSession"] {
+  height: 32px;
+  justify-content: flex-start;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: #153B78;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSession"]:hover { background: #316AC5; color: #FFFFFF; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSessionContent"] { justify-content: flex-start; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSessionShortcut"] { color: #58759E; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSession"]:hover [class*="_newSessionShortcut"] { color: #FFFFFF; }
+/* Two-pane menu body: left = global panels, right = workspaces/sessions. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] {
+  grid-template-columns: 100px minmax(0, 1fr) !important;
+  grid-template-rows: max-content !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+  align-content: start !important;
+  align-items: start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-y: auto !important;
+  background: #FFFFFF;
+  --dsh-sidebar-row-padding: 6px;
+  --dsh-sidebar-label-gap: 4px;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""]::before,
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""]::after { display: none !important; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav {
+  position: sticky;
+  top: 0;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 4px 0 6px 3px;
+  gap: 0 !important;
+  border-right: 1px solid #A6C2E5;
+  background: #FFFFFF;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > div {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0;
+  padding: 0 2px 0 4px;
+  box-sizing: border-box;
+}
+/* Compact left-column panel rows; hide the per-row pin affordance (it does
+   not fit in a Start-menu column), the hover actions stay reachable via the
+   panel's own context menu. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelEntry"] { border: 0; border-radius: 2px; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelRow"] {
+  min-height: 30px;
+  padding: 4px 5px;
+  gap: 4px;
+  border: 0;
+  border-radius: 2px;
+  color: #14335F;
+  font-size: 12px;
+  line-height: 18px;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelRow"]:hover { background: #316AC5; color: #FFFFFF; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelUnpin"] { display: none; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelTrailing"] { display: none; }
+/* Keep the workspace toolbar usable at the narrow right-column width. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionHeader"] { height: 28px; padding-left: 4px; gap: 2px; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_iconButton"] { width: 22px; height: 22px; }
+/* Bottom bar: the old Start menu's blue log-off band, carrying the DSH
+   settings/profile seat. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_footArea"] {
+  padding: 4px 4px 6px;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #2E7FE0 0%, #0D53C5 46%, #083B9D 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --dsw-alias-label-primary: #FFFFFF;
+  --dsw-alias-label-secondary: #ECF3FF;
+  --dsw-alias-label-tertiary: #D6E4FA;
+  --dsw-alias-label-caption: #C3D7F2;
+  --dsw-alias-label-dimmed: #9BB7E0;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.18);
+  --dsw-alias-interactive-bg-active: rgba(255, 255, 255, 0.26);
+  --dsw-alias-border-l1: rgba(255, 255, 255, 0.24);
+  --dsw-alias-border-l2: rgba(255, 255, 255, 0.30);
+  --dsw-alias-border-l3: rgba(255, 255, 255, 0.36);
+  --dsw-alias-border-l4: rgba(255, 255, 255, 0.46);
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_scrollFade"] { display: none; }
+
+
 `;
 
     /** Same-origin routes owned by the Host half. */
@@ -1344,6 +1556,7 @@ body {
       apply(ctx) {
         try {
           localeFace = ctx.get?.('locale');
+
         } catch {
           localeFace = undefined;
         }
@@ -1355,6 +1568,31 @@ body {
             order: 35,
             label: () => lunaText().settingsNav,
           }, XpLunaSettings));
+
+        // The Start-menu header shows the signed-in profile name as a small
+        // subline under the DeepSeek wordmark (taken from the settings seat's
+        // accessible label, so it follows profile renames and language changes).
+        ctx.effect(() => {
+          let scheduled = false;
+          const sync = () => {
+            scheduled = false;
+            try {
+              const button = document.querySelector('button[aria-label*="当前资料"], button[aria-label*="current profile"], button[aria-label*="Current profile"]');
+              if (!button) return;
+              const label = button.getAttribute('aria-label') || '';
+              const name = label.split(/[:：]/).pop().trim();
+              if (!name) return;
+              const sidebar = button.closest('div[data-slot="sidebar"]');
+              const nameEl = sidebar && sidebar.querySelector('[class*="_brandName"]');
+              if (nameEl) nameEl.setAttribute('data-xp-start-user', name);
+            } catch {}
+          };
+          const schedule = () => { if (scheduled) return; scheduled = true; queueMicrotask(sync); };
+          sync();
+          const observer = new MutationObserver(schedule);
+          observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
+          return () => observer.disconnect();
+        }, 'xp-luna: start menu profile');
 
         const source = 'dsh-xp-luna';
         /** Token-layer disposer while the light palette is active. */
