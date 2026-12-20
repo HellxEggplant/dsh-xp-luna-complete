@@ -1913,9 +1913,14 @@ html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"]:hover:not(
             const kind = el.getAttribute('data-chat-flow-kind')
             if (!kind) return
             if (kind === 'user' || kind === 'steering') {
-              // A new user/steering message arms the incoming alert. Do not
-              // depend on a click/key marker: queued sends and HMR can lose
-              // that transient state.
+              // Only a message we just sent may arm the incoming alert. A
+              // session switch re-renders old messages through this same path
+              // and must stay silent; it also clears any stale waiting turn.
+              if (!sendIntent) {
+                awaitingTurn = null
+                return
+              }
+              sendIntent = false
               awaitingTurn = el.getAttribute('data-chat-turn') || ''
             } else if (kind === 'assistant-step' && el.getAttribute('data-chat-group-part') === 'response') {
               if (awaitingTurn === null) return
