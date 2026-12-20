@@ -1,0 +1,68 @@
+{
+  "name": "dsh-xp-luna-complete",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Windows XP Luna skin for the DeepSeek Harness Web UI, bundled with the Fusion Pixel 12px proportional font in one install.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HellxEggplant/dsh-xp-luna-complete.git"
+  },
+  "homepage": "https://github.com/HellxEggplant/dsh-xp-luna-complete#readme",
+  "bugs": {
+    "url": "https://github.com/HellxEggplant/dsh-xp-luna-complete/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "theme",
+    "skin",
+    "windows-xp",
+    "luna",
+    "wallpaper",
+    "pixel-font"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "src/client.js",
+    "scripts/build.mjs",
+    "font.woff2",
+    "LICENSE-OFL.txt",
+    "LICENSE-dsh-xp-pixel-font",
+    "README-dsh-xp-pixel-font.md",
+    "CREDITS.md",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}
