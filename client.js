@@ -1134,9 +1134,60 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] { width: 30px; height: 30px; flex: none; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] svg { width: 30px !important; height: 30px !important; }
 /* Keep the workspace toolbar usable at the narrow right-column width. */
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionHeader"] { height: 28px; padding-left: 4px; gap: 2px; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_iconButton"] { width: 22px; height: 22px; }
+/* The XP Start menu's “All Programs” row: when the workspace list is folded,
+   its header is a single clickable bar with the green XP arrow. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header] { position: relative; cursor: pointer; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 34px;
+  padding: 0 28px 0 8px;
+  gap: 4px;
+  box-sizing: border-box;
+  border: 1px solid #9CB8D9;
+  border-top-color: #FFFFFF;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 55%, #E7F2FE 100%);
+  color: #0E2B53;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 #FFFFFF;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) [class*="_sectionLabel"] {
+  max-width: none;
+  color: #0E2B53;
+  font-size: 13px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 #FFFFFF;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open])::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -7px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid #49A63A;
+  filter: drop-shadow(1px 1px 0 #1E661C);
+  pointer-events: none;
+}
+/* Open state: restore the compact DSH toolbar so the search / view / add
+   controls fit without overlapping the title on the narrow right pane. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] {
+  height: 28px;
+  padding-left: 4px;
+  gap: 2px;
+  justify-content: flex-start;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_iconButton"] { width: 22px; height: 22px; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) [class*="_searchSlot"],
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) [class*="_headerActions"] { display: none !important; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) + [data-sidebar-list-area] { display: none !important; }
+
 /* Bottom bar: the old Start menu's blue log-off band, carrying the DSH
    settings/profile seat. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_footArea"] {
@@ -1580,6 +1631,39 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
           observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
           return () => observer.disconnect();
         }, 'xp-luna: start menu profile');
+
+        // XP's “All Programs” behaviour: the workspace bar folds the list; a
+        // click on the non-button part of the bar toggles it. Keep the choice
+        // across reloads and re-apply it whenever React remounts the header.
+        ctx.effect(() => {
+          const KEY = 'dsh-xp-luna:start-menu-workspaces-open'
+          let open = false
+          try { open = localStorage.getItem(KEY) === '1' } catch {}
+          const sync = () => {
+            for (const header of document.querySelectorAll('[data-sidebar-workspace-header]')) {
+              if (open) header.setAttribute('data-xp-workspaces-open', '')
+              else header.removeAttribute('data-xp-workspaces-open')
+            }
+          }
+          const onClick = (event) => {
+            const target = event.target
+            if (!(target instanceof Element)) return
+            const header = target.closest('[data-sidebar-workspace-header]')
+            if (!header) return
+            if (target.closest('button, input, a')) return
+            open = !open
+            try { localStorage.setItem(KEY, open ? '1' : '0') } catch {}
+            sync()
+          }
+          sync()
+          document.addEventListener('click', onClick, true)
+          const observer = new MutationObserver(sync)
+          observer.observe(document.body, { childList: true, subtree: true })
+          return () => {
+            observer.disconnect()
+            document.removeEventListener('click', onClick, true)
+          }
+        }, 'xp-luna: start menu workspaces toggle');
 
         const source = 'dsh-xp-luna';
         /** Token-layer disposer while the light palette is active. */
