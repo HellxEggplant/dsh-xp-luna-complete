@@ -1078,24 +1078,9 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
   background: #FFFFFF;
   border-bottom: 1px solid #B7CFEF;
 }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSession"] {
-  height: 32px;
-  justify-content: flex-start;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: transparent;
-  color: #153B78;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 20px;
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSession"]:hover { background: #316AC5; color: #FFFFFF; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSessionContent"] { justify-content: flex-start; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSessionShortcut"] { color: #58759E; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSession"]:hover [class*="_newSessionShortcut"] { color: #FFFFFF; }
 /* Two-pane menu body: left = global panels, right = workspaces/sessions. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] {
-  grid-template-columns: 100px minmax(0, 1fr) !important;
+  grid-template-columns: 124px minmax(0, 1fr) !important;
   grid-template-rows: max-content !important;
   column-gap: 0 !important;
   row-gap: 0 !important;
@@ -1104,7 +1089,7 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
   margin: 0 !important;
   padding: 0 !important;
   overflow-y: auto !important;
-  background: #FFFFFF;
+  background: linear-gradient(90deg, #FFFFFF 0 124px, #D2E5FA 124px 100%) !important;
   --dsh-sidebar-row-padding: 6px;
   --dsh-sidebar-label-gap: 4px;
 }
@@ -1119,7 +1104,7 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
   margin: 0 !important;
   padding: 4px 0 6px 3px;
   gap: 0 !important;
-  border-right: 1px solid #A6C2E5;
+  border-right: 1px solid #9CBBE2;
   background: #FFFFFF;
 }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > div {
@@ -1134,18 +1119,20 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
    panel's own context menu. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelEntry"] { border: 0; border-radius: 2px; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelRow"] {
-  min-height: 30px;
-  padding: 4px 5px;
-  gap: 4px;
+  min-height: 42px;
+  padding: 4px 6px;
+  gap: 6px;
   border: 0;
   border-radius: 2px;
   color: #14335F;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
 }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelRow"]:hover { background: #316AC5; color: #FFFFFF; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelUnpin"] { display: none; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelTrailing"] { display: none; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] { width: 30px; height: 30px; flex: none; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] svg { width: 30px !important; height: 30px !important; }
 /* Keep the workspace toolbar usable at the narrow right-column width. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionHeader"] { height: 28px; padding-left: 4px; gap: 2px; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
@@ -2168,6 +2155,31 @@ html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"]:hover:not(
               playQqSound('incoming')
             }
           }
+          // A Client HMR reload in the middle of a turn loses the click/key
+          // marker that normally arms the next incoming alert. If the latest
+          // user/steering turn has no response in the transcript yet, restore
+          // that waiting turn once on mount. (Session switches are unaffected:
+          // they re-render user nodes with sendIntent false and clear it.)
+          const recoverAwaitingTurn = () => {
+            try {
+              const flows = document.querySelectorAll('[data-chat-flow-kind]')
+              let lastUser = null
+              for (const flow of flows) {
+                const kind = flow.getAttribute('data-chat-flow-kind')
+                if (kind === 'user' || kind === 'steering') lastUser = flow
+              }
+              if (lastUser === null) return
+              const turn = lastUser.getAttribute('data-chat-turn') || ''
+              if (!turn) return
+              for (const flow of flows) {
+                if (flow.getAttribute('data-chat-turn') !== turn) continue
+                if (flow.getAttribute('data-chat-flow-kind') === 'assistant-step' && flow.getAttribute('data-chat-group-part') === 'response') return
+              }
+              awaitingTurn = turn
+            } catch {}
+          }
+          recoverAwaitingTurn()
+
           const observer = new MutationObserver((records) => {
             for (const record of records) {
               if (record.type === 'attributes' && record.target instanceof Element) {
