@@ -1081,11 +1081,11 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 /* Two-pane menu body: left = global panels, right = workspaces/sessions. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] {
   grid-template-columns: 124px minmax(0, 1fr) !important;
-  grid-template-rows: 1fr !important;
+  grid-template-rows: max-content !important;
   column-gap: 0 !important;
   row-gap: 0 !important;
-  align-content: stretch !important;
-  align-items: stretch !important;
+  align-content: start !important;
+  align-items: start !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow-y: auto !important;
@@ -1134,84 +1134,12 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] { width: 30px; height: 30px; flex: none; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] svg { width: 30px !important; height: 30px !important; }
 /* Keep the workspace toolbar usable at the narrow right-column width. */
-/* The XP Start menu's “All Programs” row now lives at the bottom of the left
-   column (the toggle effect inserts a button in the panel-list nav). Clicking
-   it reveals the workspace/session list in the right pane. */
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 34px;
-  box-sizing: border-box;
-  flex: none;
-  margin: auto 0 0;
-  padding: 0 22px 0 4px;
-  border: 1px solid #9CB8D9;
-  border-top-color: #FFFFFF;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 55%, #E7F2FE 100%);
-  color: #0E2B53;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 #FFFFFF;
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs]:hover {
-  border-color: #6F9FD7;
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FF 55%, #D8E8FC 100%);
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs]:focus-visible {
-  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, #2256A8);
-  outline-offset: -2px;
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs]::after {
-  content: "";
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  width: 0;
-  height: 0;
-  margin-top: -7px;
-  border-top: 7px solid transparent;
-  border-bottom: 7px solid transparent;
-  border-left: 11px solid #49A63A;
-  filter: drop-shadow(1px 1px 0 #1E661C);
-  pointer-events: none;
-}
-
-/* Closed: the workspace header is gone and only the left-column All
-   Programs button is visible. Open: the normal compact toolbar returns. */
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) { display: none !important; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] { height: 28px; padding-left: 4px; gap: 2px; justify-content: flex-start; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_sectionLabel"]::after {
-  content: "";
-  display: inline-block;
-  width: 0;
-  height: 0;
-  margin-left: 4px;
-  vertical-align: -1px;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 6px solid #49A63A;
-  filter: drop-shadow(0.5px 0.5px 0 #1E661C);
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_iconButton"] { width: 22px; height: 22px; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) + [data-sidebar-list-area] { display: none !important; }
-
-/* Opening 所有项目 retracts the left column all the way and lets the
-   workspace/session list use the full sidebar width (XP All Programs). */
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""]:has([data-sidebar-workspace-header][data-xp-workspaces-open]) {
-  grid-template-columns: 0 minmax(0, 1fr) !important;
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""]:has([data-sidebar-workspace-header][data-xp-workspaces-open]) > nav {
-  display: none !important;
-}
+/* The workspace header is always visible. The former All Programs-style
+   expand/collapse toggle was removed, so only the compact toolbar styling
+   remains. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionHeader"] { height: 28px; padding-left: 4px; gap: 2px; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] [class*="_iconButton"] { width: 22px; height: 22px; }
 
 /* Bottom bar: the old Start menu's blue log-off band, carrying the DSH
    settings/profile seat. */
@@ -1657,63 +1585,25 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
           return () => observer.disconnect();
         }, 'xp-luna: start menu profile');
 
-        // XP's “All Programs” behaviour: a button at the bottom of the left
-        // column reveals the workspace/session list in the right pane. Keep the
-        // choice across reloads and recreate the button after React remounts.
+        // Keep the section heading in the Start-menu vocabulary, but without
+        // any toggle: the former expand/collapse behaviour was removed.
         ctx.effect(() => {
-          const KEY = 'dsh-xp-luna:start-menu-workspaces-open'
-          let open = false
-          try { open = localStorage.getItem(KEY) === '1' } catch {}
-
-          const ensureProgramsButton = () => {
-            const nav = document.querySelector('[data-sidebar-scrollport] > nav')
-            if (nav === null) return
-            let button = nav.querySelector('[data-xp-all-programs]')
-            if (button === null) {
-              button = document.createElement('button')
-              button.type = 'button'
-              button.setAttribute('data-xp-all-programs', '')
-              nav.appendChild(button)
-            }
-            if (button.textContent !== '所有项目') button.textContent = '所有项目'
-            button.setAttribute('aria-expanded', open ? 'true' : 'false')
-          }
+          try { localStorage.removeItem('dsh-xp-luna:start-menu-workspaces-open') } catch {}
+          for (const button of document.querySelectorAll('[data-xp-all-programs]')) button.remove()
+          for (const header of document.querySelectorAll('[data-sidebar-workspace-header]')) header.removeAttribute('data-xp-workspaces-open')
+          let scheduled = false
           const sync = () => {
-            for (const header of document.querySelectorAll('[data-sidebar-workspace-header]')) {
-              if (open) header.setAttribute('data-xp-workspaces-open', '')
-              else header.removeAttribute('data-xp-workspaces-open')
-              const label = header.querySelector('[class*="_sectionLabel"]')
-              if (label !== null && label.textContent !== '所有项目') label.textContent = '所有项目'
+            scheduled = false
+            for (const label of document.querySelectorAll('[data-sidebar-workspace-header] [class*="_sectionLabel"]')) {
+              if (label.textContent !== '所有项目') label.textContent = '所有项目'
             }
-            ensureProgramsButton()
           }
-          const toggle = () => {
-            open = !open
-            try { localStorage.setItem(KEY, open ? '1' : '0') } catch {}
-            sync()
-          }
-          const onClick = (event) => {
-            const target = event.target
-            if (!(target instanceof Element)) return
-            if (target.closest('[data-xp-all-programs]') !== null) {
-              event.preventDefault()
-              toggle()
-              return
-            }
-            const header = target.closest('[data-sidebar-workspace-header]')
-            if (header === null) return
-            if (target.closest('button, input, a') !== null) return
-            toggle()
-          }
+          const schedule = () => { if (scheduled) return; scheduled = true; queueMicrotask(sync) }
           sync()
-          document.addEventListener('click', onClick, true)
-          const observer = new MutationObserver(sync)
+          const observer = new MutationObserver(schedule)
           observer.observe(document.body, { childList: true, subtree: true })
-          return () => {
-            observer.disconnect()
-            document.removeEventListener('click', onClick, true)
-          }
-        }, 'xp-luna: start menu workspaces toggle');
+          return () => observer.disconnect()
+        }, 'xp-luna: all projects label');
 
         const source = 'dsh-xp-luna';
         /** Token-layer disposer while the light palette is active. */

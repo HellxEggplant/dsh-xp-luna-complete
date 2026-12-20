@@ -29,9 +29,8 @@ an independent community project and is not affiliated with Microsoft.
 - The expanded sidebar is dressed as the Windows XP Luna **Start menu**: a
   blue header with the profile name, a white two-pane body for global panels
   and the workspace/session list, and the blue settings footer.
-  The 所有项目 button at the bottom of the left column behaves like XP's
-  All Programs: clicking it retracts the left column and reveals the
-  workspace/session list across the sidebar; click 所有项目 again to go back.
+  The workspace section is labelled 所有项目 and stays visible alongside the
+  left panel list.
 - The conversation area can look like an old QQ chat window: profile avatars,
   pale-blue bubbles, a retro composer, a "与 DeepSeek 聊天中..." strip and
   optional message/approval sounds. Configure it in Settings → 老 QQ 聊天窗.
