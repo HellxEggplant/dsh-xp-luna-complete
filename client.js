@@ -980,7 +980,7 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
   padding: 0;
   color: #172B4D;
   background-color: #FFFFFF;
-  background-image: linear-gradient(180deg, #2E80E5 0, #0E55C4 32px, #0A49B3 84px, #FFFFFF 84px);
+  background-image: linear-gradient(180deg, #4A82F0 0, #1466D1 22px, #085AC7 34px, #0C60CD 50px, #2A7CE2 68px, #4A93EE 84px, #FFFFFF 84px);
   background-repeat: no-repeat;
   background-size: 100% 84px;
   --dsw-specific-sidebar-fill: #FFFFFF;
@@ -1130,7 +1130,7 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_footArea"] {
   padding: 4px 4px 6px;
   color: #FFFFFF;
-  background: linear-gradient(180deg, #2E7FE0 0%, #0D53C5 46%, #083B9D 100%);
+  background: linear-gradient(180deg, #4691E8 0%, #3681E5 20%, #2C7AE4 40%, #2170E0 60%, #196DDC 80%, #1367D6 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   --dsw-alias-label-primary: #FFFFFF;
   --dsw-alias-label-secondary: #ECF3FF;
