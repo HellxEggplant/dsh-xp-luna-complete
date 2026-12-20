@@ -1081,11 +1081,11 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 /* Two-pane menu body: left = global panels, right = workspaces/sessions. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] {
   grid-template-columns: 124px minmax(0, 1fr) !important;
-  grid-template-rows: max-content !important;
+  grid-template-rows: 1fr !important;
   column-gap: 0 !important;
   row-gap: 0 !important;
-  align-content: start !important;
-  align-items: start !important;
+  align-content: stretch !important;
+  align-items: stretch !important;
   margin: 0 !important;
   padding: 0 !important;
   overflow-y: auto !important;
@@ -1134,36 +1134,45 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] { width: 30px; height: 30px; flex: none; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [class*="_panelGlyph"] svg { width: 30px !important; height: 30px !important; }
 /* Keep the workspace toolbar usable at the narrow right-column width. */
-/* The XP Start menu's “All Programs” row: when the workspace list is folded,
-   its header is a single clickable bar with the green XP arrow. */
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header] { position: relative; cursor: pointer; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) {
+/* The XP Start menu's “All Programs” row now lives at the bottom of the left
+   column (the toggle effect inserts a button in the panel-list nav). Clicking
+   it reveals the workspace/session list in the right pane. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs] {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
+  width: 100%;
   height: 34px;
-  padding: 0 28px 0 8px;
-  gap: 4px;
   box-sizing: border-box;
+  flex: none;
+  margin: auto 0 0;
+  padding: 0 22px 0 4px;
   border: 1px solid #9CB8D9;
   border-top-color: #FFFFFF;
   border-radius: 3px;
   background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 55%, #E7F2FE 100%);
   color: #0E2B53;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  cursor: pointer;
+  position: relative;
   overflow: hidden;
   box-shadow: inset 0 1px 0 #FFFFFF;
 }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) [class*="_sectionLabel"] {
-  max-width: none;
-  color: #0E2B53;
-  font-size: 13px;
-  font-weight: 700;
-  text-shadow: 0 1px 0 #FFFFFF;
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs]:hover {
+  border-color: #6F9FD7;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FF 55%, #D8E8FC 100%);
 }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open])::after {
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs]:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, #2256A8);
+  outline-offset: -2px;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs]::after {
   content: "";
   position: absolute;
-  right: 10px;
+  right: 8px;
   top: 50%;
   width: 0;
   height: 0;
@@ -1174,18 +1183,14 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
   filter: drop-shadow(1px 1px 0 #1E661C);
   pointer-events: none;
 }
-/* Open state: restore the compact DSH toolbar so the search / view / add
-   controls fit without overlapping the title on the narrow right pane. */
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] {
-  height: 28px;
-  padding-left: 4px;
-  gap: 2px;
-  justify-content: flex-start;
-}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs][aria-expanded="true"]::after { transform: rotate(90deg); margin-top: -6px; }
+
+/* Closed: the workspace header is gone and only the left-column All
+   Programs button is visible. Open: the normal compact toolbar returns. */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) { display: none !important; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] { height: 28px; padding-left: 4px; gap: 2px; justify-content: flex-start; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_iconButton"] { width: 22px; height: 22px; }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) [class*="_searchSlot"],
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) [class*="_headerActions"] { display: none !important; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) + [data-sidebar-list-area] { display: none !important; }
 
 /* Bottom bar: the old Start menu's blue log-off band, carrying the DSH
@@ -1632,28 +1637,51 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
           return () => observer.disconnect();
         }, 'xp-luna: start menu profile');
 
-        // XP's “All Programs” behaviour: the workspace bar folds the list; a
-        // click on the non-button part of the bar toggles it. Keep the choice
-        // across reloads and re-apply it whenever React remounts the header.
+        // XP's “All Programs” behaviour: a button at the bottom of the left
+        // column reveals the workspace/session list in the right pane. Keep the
+        // choice across reloads and recreate the button after React remounts.
         ctx.effect(() => {
           const KEY = 'dsh-xp-luna:start-menu-workspaces-open'
           let open = false
           try { open = localStorage.getItem(KEY) === '1' } catch {}
+
+          const ensureProgramsButton = () => {
+            const nav = document.querySelector('[data-sidebar-scrollport] > nav')
+            if (nav === null) return
+            let button = nav.querySelector('[data-xp-all-programs]')
+            if (button === null) {
+              button = document.createElement('button')
+              button.type = 'button'
+              button.setAttribute('data-xp-all-programs', '')
+              button.textContent = '工作区'
+              nav.appendChild(button)
+            }
+            button.setAttribute('aria-expanded', open ? 'true' : 'false')
+          }
           const sync = () => {
             for (const header of document.querySelectorAll('[data-sidebar-workspace-header]')) {
               if (open) header.setAttribute('data-xp-workspaces-open', '')
               else header.removeAttribute('data-xp-workspaces-open')
             }
+            ensureProgramsButton()
+          }
+          const toggle = () => {
+            open = !open
+            try { localStorage.setItem(KEY, open ? '1' : '0') } catch {}
+            sync()
           }
           const onClick = (event) => {
             const target = event.target
             if (!(target instanceof Element)) return
+            if (target.closest('[data-xp-all-programs]') !== null) {
+              event.preventDefault()
+              toggle()
+              return
+            }
             const header = target.closest('[data-sidebar-workspace-header]')
-            if (!header) return
-            if (target.closest('button, input, a')) return
-            open = !open
-            try { localStorage.setItem(KEY, open ? '1' : '0') } catch {}
-            sync()
+            if (header === null) return
+            if (target.closest('button, input, a') !== null) return
+            toggle()
           }
           sync()
           document.addEventListener('click', onClick, true)
