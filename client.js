@@ -1054,22 +1054,6 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
 }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandMark"] svg { width: 30px; height: 30px; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"] { height: 44px; font-size: 20px; letter-spacing: 0.03em; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.45); }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"][data-xp-start-user] {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0;
-  line-height: 20px;
-}
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"][data-xp-start-user]::after {
-  content: attr(data-xp-start-user);
-  color: #DCEBFF;
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 13px;
-  letter-spacing: 0;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
-}
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_brandName"] svg { max-height: 28px; }
 /* New Session: the top white Start-menu entry. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [class*="_newSessionRow"] {
@@ -1560,30 +1544,6 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
             label: () => lunaText().settingsNav,
           }, XpLunaSettings));
 
-        // The Start-menu header shows the signed-in profile name as a small
-        // subline under the DeepSeek wordmark (taken from the settings seat's
-        // accessible label, so it follows profile renames and language changes).
-        ctx.effect(() => {
-          let scheduled = false;
-          const sync = () => {
-            scheduled = false;
-            try {
-              const button = document.querySelector('button[aria-label*="当前资料"], button[aria-label*="current profile"], button[aria-label*="Current profile"]');
-              if (!button) return;
-              const label = button.getAttribute('aria-label') || '';
-              const name = label.split(/[:：]/).pop().trim();
-              if (!name) return;
-              const sidebar = button.closest('div[data-slot="sidebar"]');
-              const nameEl = sidebar && sidebar.querySelector('[class*="_brandName"]');
-              if (nameEl) nameEl.setAttribute('data-xp-start-user', name);
-            } catch {}
-          };
-          const schedule = () => { if (scheduled) return; scheduled = true; queueMicrotask(sync); };
-          sync();
-          const observer = new MutationObserver(schedule);
-          observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label'] });
-          return () => observer.disconnect();
-        }, 'xp-luna: start menu profile');
 
         // Keep the section heading in the Start-menu vocabulary, but without
         // any toggle: the former expand/collapse behaviour was removed.
@@ -1591,6 +1551,7 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
           try { localStorage.removeItem('dsh-xp-luna:start-menu-workspaces-open') } catch {}
           for (const button of document.querySelectorAll('[data-xp-all-programs]')) button.remove()
           for (const header of document.querySelectorAll('[data-sidebar-workspace-header]')) header.removeAttribute('data-xp-workspaces-open')
+          for (const el of document.querySelectorAll('[data-xp-start-user]')) el.removeAttribute('data-xp-start-user')
           let scheduled = false
           const sync = () => {
             scheduled = false

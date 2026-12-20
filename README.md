@@ -27,7 +27,7 @@ an independent community project and is not affiliated with Microsoft.
 - No wallpaper is bundled. Wallpapers are imported locally from the settings
   page and never leave the machine.
 - The expanded sidebar is dressed as the Windows XP Luna **Start menu**: a
-  blue header with the profile name, a white two-pane body for global panels
+  blue header, a white two-pane body for global panels
   and the workspace/session list, and the blue settings footer.
   The workspace section is labelled 所有项目 and stays visible alongside the
   left panel list.
