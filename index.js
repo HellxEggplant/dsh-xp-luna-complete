@@ -15,7 +15,7 @@
  *   POST     /dsh-xp-luna/settings    save { alpha, blur }
  *
  * The image serve route is deliberately unfenced: an <img> request carries no
- * connection headers. Mutations go through `connection.requestRejection`.
+ * connection headers. Read-only assets are auth: 'anonymous'; mutations use WebServer's required auth.
  */
 import { createReadStream, createWriteStream } from 'node:fs';
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -244,21 +244,6 @@ async function saveSettings(req, res) {
 
 export function apply(ctx) {
   ctx.inject(['connection', 'webServer'], (webCtx) => {
-    const fence = async (req, res, run) => {
-      let rejection;
-      try {
-        rejection = webCtx.connection.requestRejection(req);
-      } catch (error) {
-        rejection = 403;
-      }
-      if (rejection !== undefined) {
-        res.writeHead(rejection);
-        res.end(rejection === 401 ? 'unauthorized' : 'forbidden');
-        return;
-      }
-      await run();
-    };
-
     const handler = async (req, res) => {
       const pathname = new URL(req.url ?? '/', 'http://dsh.internal').pathname;
       const method = req.method ?? 'GET';
@@ -286,8 +271,8 @@ export function apply(ctx) {
         }
         if (pathname === `${ROUTE}/wallpaper`) {
           if (method === 'GET' || method === 'HEAD') return await serveWallpaper(req, res);
-          if (method === 'POST') return await fence(req, res, () => uploadWallpaper(req, res));
-          if (method === 'DELETE') return await fence(req, res, () => removeWallpaper(req, res));
+          if (method === 'POST') return await uploadWallpaper(req, res);
+          if (method === 'DELETE') return await removeWallpaper(req, res);
           sendJson(res, 405, { ok: false, error: 'method not allowed' });
           return;
         }
@@ -297,7 +282,7 @@ export function apply(ctx) {
             sendJson(res, 200, { ...settings, wallpaper: await hasWallpaper() });
             return;
           }
-          if (method === 'POST') return await fence(req, res, () => saveSettings(req, res));
+          if (method === 'POST') return await saveSettings(req, res);
           sendJson(res, 405, { ok: false, error: 'method not allowed' });
           return;
         }
@@ -311,7 +296,14 @@ export function apply(ctx) {
     };
 
     webCtx.effect(
-      () => webCtx.webServer.register({ kind: 'prefix', path: ROUTE, handler }),
+      () => webCtx.webServer.register({
+        kind: 'prefix', path: ROUTE, handler,
+        auth: (request) => {
+          const readable = request.method === undefined || request.method === 'GET' || request.method === 'HEAD'
+          const asset = request.url.pathname === `${ROUTE}/wallpaper` || request.url.pathname === `${ROUTE}/font.woff2` || request.url.pathname === `${ROUTE}/font-license`
+          return readable && asset ? 'anonymous' : 'required'
+        },
+      }),
       'xp-luna: wallpaper and settings routes',
     );
   });

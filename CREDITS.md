@@ -1,8 +1,8 @@
 # Credits and provenance
 
 This repository is a combined install of two independently authored,
-MIT-licensed DeepSeek Harness plugins. Neither upstream author is responsible
-for this merge.
+MIT-licensed DeepSeek Harness plugins plus the local old QQ chat window layer.
+Neither upstream author is responsible for this merge.
 
 ## dsh-xp-luna
 
@@ -35,6 +35,15 @@ for this merge.
   registration.
 - Renamed the package to `dsh-xp-luna-complete` and gave it its own loader row
   id (`xp-luna-complete`) so it cannot collide with the upstream plugins.
+
+## Old QQ chat window layer (v1.1.0)
+
+- Original local code written for this profile; no external upstream.
+- Adds the old QQ conversation styling (avatars, bubbles, retro composer) and
+  its settings page.
+- Sound provenance is recorded in [SOUND-CREDITS.md](SOUND-CREDITS.md).
+- Its client factory is combined into the same browser module as the XP Luna
+  client at v1.1.0.
 
 No other functionality of either upstream plugin was changed.
 

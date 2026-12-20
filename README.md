@@ -1,9 +1,10 @@
 # dsh-xp-luna-complete
 
 A Windows XP Luna theme for DeepSeek Harness with the **Fusion Pixel 12px
-Proportional** font included — one install instead of two.
+Proportional** font and the **old QQ chat window** included — one install.
 
-This is a community merge of two MIT-licensed plugins:
+This is a community merge of two MIT-licensed plugins plus a local old QQ chat
+window layer:
 
 - [`BH8GCJ/dsh-xp-luna`](https://github.com/BH8GCJ/dsh-xp-luna) 1.3.17 — the
   Windows XP Luna theme, settings page, wallpaper handling and window material.
@@ -25,6 +26,9 @@ an independent community project and is not affiliated with Microsoft.
   theme off restores the host's normal fonts.
 - No wallpaper is bundled. Wallpapers are imported locally from the settings
   page and never leave the machine.
+- The conversation area can look like an old QQ chat window: profile avatars,
+  pale-blue bubbles, a retro composer, a "与 DeepSeek 聊天中..." strip and
+  optional message/approval sounds. Configure it in Settings → 老 QQ 聊天窗.
 
 ## Requirements
 
@@ -35,8 +39,8 @@ an independent community project and is not affiliated with Microsoft.
 
 ### From npm / the plugin market
 
-Once listed, install **XP Luna 完整版（主题 + 点阵字体）** from the plugin
-market's Themes tab.
+Once listed, install **XP Luna 完整版（XP 皮肤 + 点阵字体 + 老 QQ 聊天窗）**
+from the plugin market's Themes tab.
 
 ### From GitHub
 
@@ -59,6 +63,13 @@ plugin, switch, or setting for it.
 To go back, disable or uninstall this bundle and re-enable the original
 `dsh-xp-luna` / `dsh-xp-pixel-font` plugins if you still have them installed.
 
+## Old QQ chat window settings
+
+Settings → 老 QQ 聊天窗 controls that layer: enable/disable the incoming and
+approval sounds, adjust volume, and preview both. The avatars, bubbles,
+composer and dialogs are styled by the same client module and stacked on top
+of the XP Luna theme. Send is silent on purpose: old QQ had no send sound.
+
 ## What changed from upstream
 
 - The `dsh-xp-pixel-font` host font route lives at
@@ -69,6 +80,8 @@ To go back, disable or uninstall this bundle and re-enable the original
 - The separate client module and `shell.overlay` registration from
   `dsh-xp-pixel-font` are gone.
 - Neither the theme's token layer nor its settings behavior was changed.
+- The old QQ chat window layer's client factory is combined into the same
+  browser module; it registers its own settings section and DOM styling.
 
 ## Credits
 
@@ -79,6 +92,8 @@ To go back, disable or uninstall this bundle and re-enable the original
   `LICENSE-dsh-xp-pixel-font`).
 - **Fusion Pixel 12px Proportional**: © 2022 TakWolf — SIL Open Font License
   1.1 (see `LICENSE-OFL.txt`).
+- Old QQ chat window layer, avatars, cover styling and sounds: original local
+  work for this profile (see `SOUND-CREDITS.md` for sound provenance).
 
 See also the preserved upstream notes in `README-dsh-xp-pixel-font.md` and
 `THIRD_PARTY_NOTICES.md`.

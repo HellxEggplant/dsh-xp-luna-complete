@@ -1,43 +1,15 @@
 /**
- * Client half of the XP Luna skin.
+ * Client half of the XP Luna + old QQ chat window bundle.
  *
- * Everything lives inside `factory()`. A Client bundle is evaluated more than
- * once in the same document (boot prefetch plus one execution per HMR rev), so
- * a top-level `const` would throw "Identifier has already been declared" on the
- * second run. Declarations inside the factory are ordinary function scope and
- * stay re-executable.
- *
- * Three parts, all installed only while the resolved scheme is light:
- *
- * 1. Alias tokens (`ctx.theme.overrideTokens`) — the palette, corners, shadows,
- *    scrollbar. Written as inline custom properties on `body`, so a value may be
- *    anything the consuming property accepts, but tokens read inside
- *    `color-mix()` or as a border colour must stay plain colours.
- * 2. A plugin-owned stylesheet — the parts a token cannot express: the desktop
- *    surface behind the shell, the blue taskbar column, and the framed window
- *    with its Luna titlebar.
- * 3. A Settings page — a `settings.section` occupant, not a floating overlay.
- *    The Host stores the wallpaper and window settings outside the repository
- *    and serves them from same-origin routes, so they survive port changes and
- *    restarts. No wallpaper ships with the plugin.
- *
- * The stylesheet anchors only on stable host attributes, never on hashed
- * CSS-module class names:
- *
- *   [data-shell-overlay]            the frame; its element children are
- *                                   sidebar, centre, rightbar, bottom row,
- *                                   overlay, leading seat
- *   [data-windows-titlebar]         Desktop caption mode (Linux and Windows)
- *   [data-conversation-header-corner]  the header's far-right seat
- *   [data-sidebar-right-expand]     the right-panel expand control
- *   [data-schedule-reminder-entry]  the schedule trigger in the utility row
- *   [data-open-target]              the open-in-app split control
- *
- * The client file is copied to client.js by scripts/build.mjs.
+ * The XP Luna theme and the old QQ conversation styling are two independently
+ * installed plugin factories, combined into one module so the whole look is a
+ * single install. Each factory keeps its own scope: its styles, slots, settings
+ * sections, effects and cleanup logic are unchanged.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-xp-luna-complete',
   factory(require) {
+    const xpPlugin = (() => {
     const React = require('react');
     const h = React.createElement;
 
@@ -1483,5 +1455,506 @@ body {
         }, 'xp-luna: palette and desktop layers');
       },
     };
+    })()
+    const qqPlugin = (() => {
+    const React = require('react')
+    const CSS = `
+/* dsh-qq-chat — old QQ (2006-era) conversation-area dressing.
+   Scoped to html[data-dsh-qq-chat]; every rule disappears when the plugin is off. */
+
+html[data-dsh-qq-chat] [data-conversation-region="chat"] {
+  background-color: #eef6ff !important;
+  background-image: linear-gradient(180deg, #e4effe 0%, #f5faff 44%, #edf5ff 100%) !important;
+}
+
+/* The little "talking to" strip at the top of an old IM chat window. */
+html[data-dsh-qq-chat] [data-conversation-content]::before {
+  content: "与 DeepSeek 聊天中...";
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 10px;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #7c9fca;
+  background: linear-gradient(180deg, #eef7ff 0%, #c9e2ff 55%, #a9ccf3 100%);
+  color: #0a3b7d;
+  font: bold 12px/24px "SimSun", "Songti SC", serif;
+  text-align: center;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+/* A small square avatar tile beside user messages. */
+html[data-dsh-qq-chat] [data-chat-flow-kind="user"],
+html[data-dsh-qq-chat] [data-chat-flow-kind="steering"] {
+  position: relative;
+  padding-right: 40px !important;
+}
+html[data-dsh-qq-chat] [data-chat-flow-kind="user"]::before,
+html[data-dsh-qq-chat] [data-chat-flow-kind="steering"]::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid #557a3d;
+  border-radius: 3px;
+  background: #ffffff url('data:image/webp;base64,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') center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px #f1fbe9, 1px 1px 0 #b9c9b0;
+  pointer-events: none;
+}
+
+/* A small square avatar tile beside the assistant's answer. */
+html[data-dsh-qq-chat] [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]) {
+  position: relative;
+  padding-left: 42px !important;
+}
+html[data-dsh-qq-chat] [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"])::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid #1d4f95;
+  border-radius: 3px;
+  background: #2e7fe8 url('data:image/webp;base64,UklGRhIFAABXRUJQVlA4IAYFAABwHACdASo+AEoAPlEmj0UjoiETPAXAOAUEtSRAP6TmPGkfznxp+svvN+o/kV/XOx3+S/Zn1crK/UC/Gf4d/WvzM/rmuHgA/kf9U/yH+A7u/9g8wTAB9En9I5ASA30zf1H59/03pE/Nv9H/0/877iP5t/af+b+f/ew+iq6mazAf0b8QNIz/CD9btkA/pv43bbB+Ge8AfzniAP5n7AP4N/FP6n+Mv78cgBxRJ3+3dC1b3t3yAfLlYH7J+I9UBuxvUBtgP2V9QH7AdQv/OeoB/VeoA9ADy2/ZK/aX0sQeGWDgjzPDWgNQnpczbMWscAD93FfaWcad2x4Xz8xwNTJcHAsEhqj/3Ps0hLQVusyG2fz3njYvvBEHiHtnL3zeyjglAwMw3fAKcQwYardhSClptLv97xRWAMVDiB5fnihS5rqmsL+ahQuC7Tn/5l5GVDj6uWuN/z+B4jmXoC3ztkfT0e2Q89/AANzuqjozWLQ0+mOAEMEdK8AIYI6V4AL+vVaDZqg/DSVXo/ixtXiD8Ts2lVRys6E8ZG0CQrDC+ElW8wqmygM7SxyxODdTl4dfRT8v54M3SBCo/ll+Vx6KQ8g3XDsQf2hBygef9Hy6B1ZivvJRVCTs7MuJIrJgoBuL1yxVjJmuUz7BkBeWeKo+B0YAsjk1sgVdRxik9bZKG5EbALfGOni+zszTOR31qvJrJ2l3WhDeZD3/eJqVbmBHdvdkn//7M5R/4a1yd4jcd0VPrXZ/+dr+aZgc8YVJORGn/a7REeK3Ikao9Jvo2ak2SWFEhDccHouEMfwLn7o3P4RfnvPji97sSvn3P10E9/6D5Bk8F1BKj/prN49//60/Vym6tMalHvXWr9H943HcnZYhOHruxUSAYOX+F+H84JrMl9j/HuRPuzUsmKIGbS25t7/Pnbvxlfh/hfBmfBclBk7wrsmRhf/IGZ/M7jDlFZQ2y9LpnMunv/v/meGbNPWmY9wq6vXeHWyM/SuGWx+fUktzrcl3MVVyHfiIqKKkshnvAhDQ5JRjbSl9grRzavwfa+VCsE42JCM+t9pxAxVU6wZxuOaDLq3NICZiLC4H6zc+lIO4ujkZL6XJGuawhZ3H24WNay9MlCMS3vpPSqrJUhcHu1//qX+Y8dtIaR5RCo3quGs9yI4FcNu2yjRjOw1Bq0FRiKvwY4AL+MU4TmmR4uiaav6Ytko+COmx00vscsfZF7jE0W2s5GV6MIXk9+TmHka7cqFuBNxqwlWBfgYdyCl7CSI8+sOKe3v9wVwtohO/olchGebJLZSYdjw3A2J/t0zDaWY/Y0+/y4VbJyd24c7t/PES6kTWMXVj/gXZf3+5i/p41JWepqJ/iQ8HwWzYoFoXGx6/GbLrGdUKesRH4tF4E3hq4vk0OXhe17s9oSRCxpMmvV+F+1AHgBxGPr2kLbg9kVhLFeez2CboTTr/pf///iNRSF2DeQV1Pc9LMPz9+gEZGW76qV9S4NxES6CP0KIJmnGqBERVGQQOeEynxYqLZuMo67JDzOYP3zHFeZD/if/rp/NUJOIZqvx+DfyyWcQ8GiZL74LKwgZCphDkJkA6YaHcAjq6g835r+ldyWN9fsiqiJumfFXbB31U46fodsgn/xLgilne4X+74XvaQGzxkbZwT5QAs6nF/lBddtSF5cGZ8kJIPCH/ezNgcpVPE6mKJBE+wIVrNnQLn3/2rc7o18yeBYlf3UAAAA==') center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px #b2d5ff, 1px 1px 0 #b0c4d8;
+  pointer-events: none;
+}
+
+/* The old-QQ speech bubble: a pale-blue square with a small right-hand tail. */
+html[data-dsh-qq-chat] [data-message-bubble] {
+  position: relative !important;
+  max-width: 100% !important;
+  padding: 5px 10px !important;
+  border: 1px solid #92bbd9 !important;
+  border-radius: 5px 2px 5px 5px !important;
+  background: linear-gradient(180deg, #f1faff 0%, #dbeffd 100%) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 1px 1px 0 #c0d2e6 !important;
+  color: #123653 !important;
+  line-height: 1.55 !important;
+}
+html[data-dsh-qq-chat] [data-message-bubble]::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: -7px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid #92bbd9;
+}
+html[data-dsh-qq-chat] [data-message-bubble]::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: -5px;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid #e0f2ff;
+}
+
+/* DeepSeek's answers get the matching left-hand QQ bubble. */
+html[data-dsh-qq-chat] [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]) > [data-slot="conversation.chat.node"] > [class*="_root"] {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 12px;
+  border: 1px solid #92bbd9;
+  border-radius: 2px 5px 5px 5px;
+  background: linear-gradient(180deg, #ffffff 0%, #e7f4ff 100%);
+  box-shadow: inset 0 1px 0 #ffffff, 1px 1px 0 #c0d2e6;
+}
+html[data-dsh-qq-chat] [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]) > [data-slot="conversation.chat.node"] > [class*="_root"]::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: -7px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-right: 7px solid #92bbd9;
+}
+html[data-dsh-qq-chat] [data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]) > [data-slot="conversation.chat.node"] > [class*="_root"]::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -5px;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-right: 6px solid #eef8ff;
+}
+
+/* The sender + time line: the host already renders the time inside this row. */
+html[data-dsh-qq-chat] [data-chat-flow-kind] [class*="_actions"][data-clock] {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: baseline !important;
+  gap: 6px !important;
+  height: auto !important;
+  min-height: 20px;
+  padding: 0 !important;
+  opacity: 1 !important;
+}
+html[data-dsh-qq-chat] [data-chat-flow-kind] [class*="_timeStart"],
+html[data-dsh-qq-chat] [data-chat-flow-kind] [class*="_timeEnd"] {
+  color: #5e6b7e !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  white-space: nowrap;
+}
+
+/* Keep the row of per-message action icons quiet until hover, as in the old client. */
+html[data-dsh-qq-chat] [data-chat-flow-kind] [class*="_actions"][data-clock] [class*="_action"]:not([class*="_actions"]) {
+  opacity: .35;
+  transition: opacity .12s ease;
+}
+html[data-dsh-qq-chat] [data-chat-flow-kind] [class*="_actions"][data-clock]:hover [class*="_action"] {
+  opacity: 1;
+}
+
+/* ── Old-QQ / XP input card and Send button ───────────────────────────── */
+
+/* The composer: a flat white field with a classic sunken 1px border. */
+html[data-dsh-qq-chat] [data-composer-card] {
+  gap: 6px !important;
+  padding-top: 4px !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: 2px !important;
+  background: #ffffff !important;
+  box-shadow: inset 0 0 0 1px #dce7f4, 1px 1px 0 #b3c3d4 !important;
+}
+html[data-dsh-qq-chat] [data-composer-card]:focus-within {
+  border-color: #5c83ad !important;
+  box-shadow: inset 0 0 0 1px #c7def5, 1px 1px 0 #9fb5cc !important;
+}
+html[data-dsh-qq-chat] [data-composer-card] [class*="_row"] {
+  gap: 8px !important;
+  padding: 2px 6px 4px !important;
+}
+
+/* The round "+" becomes a small square XP toolbar button. */
+html[data-dsh-qq-chat] [data-composer-card] [class*="_add"] {
+  width: 24px !important;
+  height: 24px !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: 2px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #dbe8f8 100%) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 1px 1px 0 #b3c3d4 !important;
+  color: #17385d !important;
+}
+
+/* The round blue arrow becomes the classic rectangular "发送(S)" button. */
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 58px;
+  height: 26px !important;
+  padding: 0 10px !important;
+  border: 1px solid #1b4b8a !important;
+  border-radius: 2px !important;
+  background: linear-gradient(180deg, #8bc2ff 0%, #4a90e8 45%, #2267cb 100%) !important;
+  box-shadow: inset 0 0 0 1px #bcdcff, 1px 1px 0 #8ea6c1 !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  text-shadow: 0 1px 0 #0e3b75;
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"] > svg {
+  display: none !important;
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"]::after {
+  content: "发送(S)";
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"][aria-label="停止生成"]::after {
+  content: "停止";
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"][aria-label="排队发送"]::after {
+  content: "排队发送";
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"][aria-label="插话发送"]::after {
+  content: "插话发送";
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"][aria-label="继续生成"]::after {
+  content: "继续";
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"][data-sending]::after,
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"][aria-label="正在发送消息"]::after {
+  content: "发送中…";
+}
+html[data-dsh-qq-chat] [data-composer-card] button[class*="_primary"]:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+/* Settings section: sound options for the old-QQ chat window. */
+.qq-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.qq-settings__title { margin: 0; font-size: 18px; font-weight: 600; }
+.qq-settings__intro { margin: -8px 0 0; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 1.6; }
+.qq-settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--dsw-alias-border-l4);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-base);
+}
+.qq-settings__heading { margin: 0; font-size: 14px; font-weight: 600; }
+.qq-settings__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.qq-settings__row > label { min-width: 56px; }
+.qq-settings__row input[type="range"] { flex: 1; min-width: 120px; max-width: 360px; accent-color: #2f6fb0; }
+.qq-settings__value { min-width: 44px; text-align: right; color: var(--dsw-alias-label-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.qq-settings__check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.qq-settings__check input { accent-color: #2f6fb0; }
+.qq-settings__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.qq-settings__button {
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.10) 46%, rgba(255, 255, 255, 0) 47%),
+    linear-gradient(180deg, #ffffff 0%, #f2f0e7 48%, #dcd8c7 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.22);
+  color: #1f1f1a;
+  cursor: pointer;
+  font: inherit;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.qq-settings__button:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0) 47%),
+    linear-gradient(180deg, #ffffff 0%, #fbf9f2 48%, #e7e3d5 100%);
+}
+.qq-settings__button:active { background: linear-gradient(180deg, #e2decf 0%, #efebdd 100%); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
+.qq-settings__hint { margin: 0; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.6; }
+
+
+`
+
+    const QQ_SOUND_INCOMING = 'data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+3DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAABwAACOCABERERoaGhojIyMsLCwsNDQ0PT09PUZGRk9PT09YWFhYYWFhaWlpaXJycnt7e3uEhISNjY2NlpaWlp6enqenp6ewsLC5ubm5wsLCy8vLy9PT09Pc3Nzl5eXl7u7u9/f39////wAAAABMYXZjNjMuMS4AAAAAAAAAAAAAAAAkAkAAAAAAAAAjghfTlMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//twxAADwAABpAAAACAAADSAAAAETEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUAQD/qThq0rRio2P/nDhzmsZyCrP/jbMGjeMvhK/8OBwPoYB2B+f/52NmDdAhRhCAFsYDeBOf//bpZPLDBkgQIwe4LOMF/H9TKpxi3///Uir9dC/V7mFKjzJi/4+YZyIRoGugGJxh0IoD///+1ydl+EJkZhXgZsYmwE4GC/hUJhBIGWYw8DnGGuhhf////xR9IFceJPky8wDsDGMTwDuhEIQmKVhapjTYN2YYgBVGHIhTP////P4/FJtXlyKJ8V4fMX5C8zBygtgwbwBkME0BEzBRQdww34IYMPP/7csRtA8AAAaQAAAAgAAA0gAAABCBtDBKwW0wG8AA5+HN/++98HAADAQgADMAKAAioAKmATgBZgFgAwYAIAAAoAQDABNnhg54FcYKADXmGthDZim4JWYS8AqmGfg+JgKgEqKgGCuExUwu9////////9SxGtcjTFntYdRz2sQI+bKHUpnYRyJAAIRgAaGwEABC/6qRgBYAEW1EgBdHABAB9I4Jbf//////////////////4pNO5OSpyJyadyxQP5YjEswjkUp//////2hoHLpeZQRMNQQwAYAIYCwwwAMABAwAe1huRgAwAcDgBSJAEARSqcDcAgQMAIAEAAAgQAAOmXARSwvou6gqABAOfs0ZquVwUZkmEeI4nMrgwYEAMHFL424DNFhyIGIrsdi6sD111YXHWDAIDCwIR//twxP+AAAABpBQAACbcRduHO/AA4HAONAJJRWAQBMiBTCjCJmNsN4FOww0BU+lsHV4AHPgMBSQQJCpuTqmFwi0Rr0RdxaIQB0Dy3heho6GrHWGtEYy1RfkMqdvsYDAM2uVkSHIdAa+lB3FfJmqkXf7EHSch9HOe6spRE7zwu89bDW3qMGX84yXTTaNXSwjHy96nlMVjswgtWmEr2SEbxrCqjGX+n///LzrpZaKgdXShdN//6wzWmuNfV452SLBIAAACD/GOXVBvBdziN6Cj0YyxFSfi5U6MiE7JYzXgCAc5XLWWTD2yackMskMmtQHFIVE4pI4tBS5pfCjNUuMsi4DBpJKbsQdBsWkMobe3SRWXT8Ztv7SzG41DtWO4SaUUkopY1ehmRWbU5Vj0w59r7UelUqin0k3bd//7csS2AB31NTfZrgACmSRns5/AACTwF2lsSuXSqjosIClVuC7EPUEvllFGpVLOROQ1MYRjK2kujIJLLqeWZBAAAuzxKYQgeY/iaHuNhGltNE3Eyj3ZKWeLTLqLJjznyZsDRSgAI3s9Zk2rrJxMwa01RvSECowzrGGJtJbAjeo8YGAhgITnVc4Z6JZnU0hBXCgARCMAAJajcmmspWyxZGxu8pgOAnsbZd7wKqOwBAAk+pNYJVi22+Xw1SRuNDNKp01uXaS6ZlDsnb9rDLVO66r1mR+njLq2GDMKd2GE9om1Ole14WWw1Go812Ftq1qB24sufBTeEN2fdNaw6LAVLnakzHmaOvEoLxAAEPdDM19aT/edFKCZT/phGpM64X+WAUBQPPs83+YWgkYQgMSg0jatFvP/zAkNjAwG//twxH2AGTEjMrT+AAOMI+KHMdAChCH5hqNZbovsUAGYKBn//5jySpmc9h4G1BjWKJgsMhgoFJCDxUD0wABsBBj///lAKmBQYBYMSYZysKzAcNASCCIQYAwUA1I1JH///9AaBACWUYUgqYBgSMgoYCASgKeJXSILIVqsi////8LgUYHAiBQtMBQJFgQHAOGQSL3gwI6BiSWrSWmtyiTvPD/////+yMvEFAGMCgZAwYmAYEY5c/5l3Ximo1Xs/J3veAZ3//9O+gQSUnP///hv+uVX9m////2b19VWtm4ZmvVeVWvZvv//4Zm1W5VVWChamFjmuVW1Va4a/+V2aoYWOaRUVskVFRWmFg+ooWFjtRUVskVNpm/5UVWBYGylB0DYPjiQUgKnByCkFoe0UCoFw4Oma+VXlf//5f/7csQ5A9AN5rR8BAAIAAA0gAAABGtmqGZrlTWwU2EMhDegtUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVO/OPU5PqiP0FE/5/Ch9255rBv9pgMJs3h0DYDZC7g7Yk6x46K03zQyyAChW7PK972pfGAKmhTHNeHeZntPHyBiXWboKG2n5qjoYTJmwTpy7od0jnjiwPlDyzE8BqOjrTTtA1nMOilT1VY+QdA+ufQdHvu54F0bbvmhapy8seUqnujQLxD4Tc9ZwO7rTcM4y3AN8hTsUg8AVB8WeEWHdrp0kcbTVmETJqbIb4ZnFhAeOHHjZxB0QQh7u7sEAAAAAQQj/3hv74gPIl93hv1e/j4vZ4rFZFY3M/BD02//twxG2DwAABpAAAACAAADSAAAAEK4DkDAWSVkLWznOuPAVjJq+FfHxTV73/u/f7pErDVjx5TMN+xq9WRMv39/7xMv39mBWMlU4oGSJ/4Dxnj7o8pSlN/5hsavV7O8p4avQ9Rs9mNXp9Rq9Xq9nfxKe79/ff9IDArFYyahqxWKx5T3veI8iUp83vSmve9/R/Hve973vSmv////m937+9Mw379/uA8V7/dHjymveG/Y38fdoAAAJ4SBsdnEIACCBAADKUHBMhnSApuYAARR3BY8RFYcnVZtpPGNBkAokp1sPEIIMLAQqgQmAjjw88kwLBYFAiA0xFdZ2F5qxuoBgO4YWC0jHAay4RhAiBSWIOA4GCbpGIhedX5JR9wCNEABgUJH6I4arBAWAYGCKsCwj2Q+sO5QJA4YCImf/7csT/g9asniINa2lDGT6dAozwAYQBBEJACBBoHI9KYswFAMvBai7IE26rB4whiy9xFIFmRQCJDrHS/Ltr4T8X0v+efycgSV35frBRqoqxW2G1/l8Jc6i+E8ngRyMBABERGNXTya52xXt5//+iPYpFRIWNDpP//aULANdKTKJTLYq3ymSQAAAy6zRscqJBsrpYMfVy5S+spxjU5Zi01KtSGa5hQ5WJXjIZ2Yprcppa8ByGtfsx/K47SgRgYwZ7ZD1zDNSTz8CzdyIz0CW7d2XSjOet2aenl0zvKgws35dPz9J9aGYZort6ap5ylmpuV2qOXVpvKrdpZdKN08lrxytNUU9M75nPdmIzesWM5TjYqfO2Z2UdqW91BFWSOKJAAAAAUAiXB6A8NQ3E5CLgSjh7IJgfQBoVUXyq//twxNQAHgU3M5m+AAJgJChzsbABKYbl1/LkMfqkww1Yxl8fdWZn6CpDlC+67wSLNjhAaBAI2lO7kARidpK1+UUUXz/Ple1TzerFJEIclmVJha7M/lXnuUOGrnMqSpv5bat3tYapbGFe7c3u/SXalvDeF3917Eimc79rc79zudNOaqborXAQEQAAAAABokNtaWNvjEWpOquiVVi3TrtCmc8UcBEB8Wd7GyCARUCMCQWV62jGYlNTxgmCwAANMAwTCp+1F1VgcBkMzMVUqMHCpNipNOBCfJiqAgVDoaGABbmWwThAIgICUqnLdh0mnCQNgoHzAAFzBoJwgEgYAJMAzV2HMVdSH3hmZbEq1owWCNRxASFQALmmBALmBgKyJh0+5Uig566u/q466vJM4wHCBJ0MAFlxCABgSP/7csShgBH5JUe0zQADiyQlEzHQAAw8CTgvs3FrUqpndha9fx5vWWWNwtsXGIQOMAAdAQErAyr//4djKMzisurbw6DRJdmAgIUdVuqqr9VVf+qz//+qzuRAIBROAWAwCJaajL0cSJEktefMz2qqxqrXmc856qq/mf2qqn/tRyVT5mZ/aZIzP9VP7UcSBgERn//tUzOdqqpmZmZmaqq3+Z3/vMzNHEiQU+r//+goKCm9d/xRWQUEgv5BQrgUFBJv5BX/8UWqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//twxHqDz+Vw7hwzAAgAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FqgWFRBhxp4OAFQXgT8AHgGZzACcDTRxKBNCEKiGrzoQxwbznLeXNRrgW8l745FBMxs9leh6vV6fQ9D3ZyCbljXhuCaEIUDWW8QwhDpPnWzyKyJilKUeRKZpl/HbC+E4MhrEIDUDgOhwhsafQ8uCoby3k7OtzbDQHrLm7YHBvOdC2onZ1wk4hjJV+/eKxDHRvhfgZxYz0AdwMY/4zArHjxWIeo48BWIYoJmMegeghB0MmX6vV6gcIavV87ArGS7Gr4xfAvAVAxC7gBACYPyK/bDkVBfwcgf/7csRtA8AAAaQAAAAgAAA0gAAABICMRZBxNx60efgasQ8y53jzWGBD2eAnFBEhq9+8YKahq9D2dsNM62f6y/jwEPUceA8VjzUNWMkTX/96aze+/Sl7x9wFYhigiUEVAAAAMYgAAqVRAcEUA6oR1y+Lq2NYBoJvG1OFl3nLfh3WG2TqLmCCAkYDwF/c9AIEMwKwFRIBMwIwHjA9ATMBEAr8N23UTDC4AacSzzA9ABGgGTAABat4Yf0wVwlzBvBuMPIIwwqAejA8AMMLwVkykn3jWQBRMGMQ8wBgBef/P98lTGAkBQYEgARgZAYGBUA4DgsDBUBYME8CowUggxkCowEgRef//3g0AIYHADxgEAGAYCAwPAMgEBwsOYKwIpg6AxmBiBIYGgQKgpgOAjmD0Bpz/////AQAhgCA//twxP0CAAABpAAAACR5wZYmnvAFEBABhgKAHJYq7BwB6DAcAAHAehAORgVAehcA8wDQXTADAeMAQBYwSQDzAXA1//5////7LGkMkV6j/EIvn/+Bg4DBJBJMD8C0wWACjBUBcMBkCMeAEttxptspAAACAslGnjcL0OQ2DGUTIii5IEIcMw3SbJ0gJTKpOF0qk6UXHGPZRHATZFiAEUMxsGKy06CCJgtEpDHAZ1SAE5DVIsNyedO5mktJa601aSLqZNJ2aaoJu5mtlIouilUiupzNR88yS0TyakVoJuzGzJM6B5DQdRom6SJmkuYnmfvba2AAAABwLgn0UZKeE4MJVl7TxfnE/VwrHS8n0UirPObHUjExNUnUXj6TLNCRMKjhqZlMritwMd1AGBilxc7smbqUsil0y8gcNP/7csT/gCYVOR0ZnwACDKTp959AAieWemyCRu9kkluyCjtS0UEUkkkDBE2VQdloHnPpH0557MaG5kao6zJFbqPXNjVImU0S+SGAgAAAAAb41IsEXMrayVLJi88+qi0446kVbXAd5upepHBAShJp1hUAIsMl5o+rDQNCJQ/wKBzrgIAgYGIFK9iBg0PTcGtqwIxWJTqX2NaguGxQAmDhKYnbRrscGBgWFQIOgYxaQjHYaBICXu3BOAwYACYEmDwiYHCKVIBAwCBQNAjOVyrVcGMT8agEHAstxIWmoz04sBkNWHMlTRaMikmtAsZqT24zSA4AscLno0KpqytITnTx7tYr7IpOFWrOhKb2rsZoMZVD1llicT8EAATAfv//4MyS+eOH5NFv//lUuoa25SoAAABCAAAAAAAAQACD//twxLgAD+0dS7T6AAuMJqYXMcACCV+CWAyvC/gevhyIgp4GNOAPCASDfhfEAAeCAcBlxn+GPAFGgMpDAwyMBRj/4BIYTcJyDZRNonH/8P2HKJcip0qibv/8WcT5os1HKIcViA///kyYD5MURyTE89f///niZPHUmIcikm5DRzVl3//gsPhQ0GlEhj5MQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7csSYgBB5XQFY2gAAAAA0g4AABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//twxG2DwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqgAAQgRgYAgCAAAANBYYnC6embipCgdTAd3hv//zzAdApMCEB////8MALDgBEBf//8sV7YCAbME0C0wAwITA9AP///7VWX29G80l0Z28x51GrKmeuZKZHIsf////4bzzwMDcA0wWwTzArADMAQAgw9w1TC9Cd/////+b/v+YGYBJgJADGAYAwYDgAhgigcmBmBeYEIAf//////////f8wAAAjAMASCAGC47zOJInAgT//////////////zAIAARQeRUDX6lt7fNRqYACgkBEYUOGiw4zBA2YEXGndP/7cMRtg8AAAaQAAAAgAAA0goAABPmSDGjGgYSOg2RNEgBmSEpyAIABZ1pyxGdl0UQmZAYDUwSYLUvhYEEOYMAJOsLAUupkqQzfBgALBsBY06Ce6gT9CoACoLmCcUmcoyGN4lA4NggCgsBqgLQXWW24blRdtpPGGYOE0xg1pW5uS03Bj7MJO77cmxQRQQJDLuNCa5HqRy5JL3GZLXcpvpQpo7tx/GvQhubZ0vYvMPo2J6IlG30dJnsgciNtFlaV8Bu7E1SIjpQqbxpzXnTRXQ7KuVDB0BVAnCe2Aor2zlyqBAAAAHBADobEkcBEBMqi8EUq8VuFY88jFE+XjjGCyqtZ0xY+mkVziLGA8MkUTjFMyGUAcAA1wYAL2I/IV1LOrpl83SsikgmuzucnXLp5FFjE+xyePmFa1qX/+3LE/4AYmTchWT8AE3gkZrO10ABco1qRU5k60Di1HDxkZm7G1MzQLiJ9jybnHTPKWgaFoCIQDACAAiAAAxqGYDQ4mOQsZp6q6ebdsIZLqpuLybjUYE11q6VQ8HDgtiTWXLx2lSJml7lVW8RqbkCgJLrvW+rF05HfTmecdAIgCQ0JhQwkA5mZIAphgExj1AoGJRCtUYJA4KgmYaBuYBAOks7bLmtLkYnJUhGqINgIAwEED7orgkAG3fRjQCAJebUUq2MRRhqCEFAGJAIy1hSx05C9DV4azeJgLLYyGAMgmQ4IKP2w9KpH9uZeJJBTFNR8WUKVrK3QxhOaal7DYBXbIUZYaUg+atrEbv//s/fRKhSxZ6mUK///GVRtgUKiPQJgAAEDUKAqUZm2Y6uwFq1vBe6xCexa4tbLCv/7cMTAgA+9F0u0ygALoKbmkzHQALX24L17FhJ46osJ9d7Q/hJg1SNL8LcQpCoZ+ltLi5MKGqGLhiVzNp8rn261rX1rXXta2rWtvNavd1e11i1vi1t+ta/1rr+1rf4tb1evd1rX/MF6Hf/yoK1gqe/8qGgEGP///vl+bLKjl8uZNZf2WWPetZZbFDAwQMIHsssstl//////RURUVFRUDBQwUEDCBwQIKGCggYQOEIui/////ysssslZZZZFDAwQMEHBAgYYGCBoFhX/+sVFRUWFhYWFxUVFRHVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3LEn4IPGSEW/DeAAZazUAgxD9hVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMRtg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV8dwIR01gNOAwepAB0ANZ4CgkAJAvs4W9gCgcLjfrTEAAMRDEDFJ2A3Egvp2wBrABkseAbCOgDRhAx2Pf7UEFgNC8DKIVAw0NAFBwBjgGACg/+mbqZDC44DRjAwsFBBEFhQAMCxSH/2QW7qiPwIgEAYLgiB4j0LFwLBcbIar/+y3TshtDfxmDAEgcAUHQMRg8DFAcAKDhHiaBYP//23/u8LFyAisBtgZAC2BiDbAUQnywHIBbABQDjv/////////4pcoE4MoQQuB65saGBHkHIGK4I8IYP4pd0uH/+3LEbQPAAAGkAAAAIAAANIKAAASRRqwMgARCEIhEAB937CR02EnVLLqRh4GZyEdU3aipfoOEzLTsEAyhhiAQgMEiRAwxURHAltDCxcycxMyHDVVERgToOCzpJMwQIMMDEoGwMQWFBgS6yQqfFVYYwoQDgxTR3CqDnWsIk8sYeAqgp72uYOBvKtMxwAMRCzCQNJMxAELILHLuyRiJEAojsreVd7IXghovQYSAgEDDgNBwuAmpL3eYguR+IyvuU9d5rr88UDgSnwd9y4HZff4gas+Gn0eVdTOloLUkT4XLT+vy37SW8jdaWO/PSzP//4Fbdl6EhCZOW///ctYWEPst2AJ5fsriIAAAYdh8B3jMPFfL0fr0mKCY03DW9QlxP5261LdsWtY26TWHLdrdaaqRXGWZVpuxTQEmkf/7cMT/gBr6Lt4ZKoADwCbntzewAoBJJkP0/XKGzLOy36T/u46y/mFXG9P2KmH63jzKrh//W7X+7l3e8MqDGzcwz3nn21lztzuesO1q1//vYWpTIOWN8m+U9rLVnfKvBt/kdZQAHAUJwAySOwckEhICpGSAOJhJLZsirWrU1hXwzq4Xce565njT5STditTV5XKKSPpHnisegDBJ2NxSMa1ds26Skwz7n2n7rk/jnupUq4d/WOu3q1nHHVjHdvX9z7Y1ld/Ovjjbz/HLWGHO9xq/q3nXw1v79ruGWVWW8xpt1eII0puqqEBx0XBTgERV7TOIUIBeltR02GRgQCgAEt6gGrdMVA8wAA1VV9KzAkCRL9FQEmBgiPFEwiHAcCgoDzAAKMLhPdLKnhMiGc89wjSwuNNnAw2DzFb/+3LErYCQRSFJnP2ACgYkqXaZkABqNHpgiaxjsjFn5Tcbi0mEGUBGYNDgABZkIjmEg+YmAIiAyPoNABKCy0yMtqtfq1bwNAw4ChoOmAwgjoJDZG8gBRZVnyj79I8sdrVu475kRCYwKBC7o6Fi3auS6DcgoCWcuEo2u664SWwOAS+8u448//4oAFQaEAgGiRVZ+ud//kagohBSmMESL8NA1AwEBAQpvqlGAgICAsOJJb/VeiRIlTmkar/+e9VVa5pEiSrzMzPaq7mkQCAUnIkSM5/+8kSMz3mZz//zMzjVUzPqqqpmZxiQCASLHEkqr//tVVVY1VVfz/6qt/aqrvMy1VVeSJGmwUV+T4oKL6Civ/8QU0FFf/QU3IZVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMS+ABxVIRoZjgAB5i1cA4ZgAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+3LEbQPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7cMRtg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU='
+    const QQ_SOUND_APPROVAL = 'data:audio/mpeg;base64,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'
+
+
+    const QQ_SOUND_PREFS_KEY = 'dsh-qq-chat:sound-preferences'
+    const QQ_SOUND_DEFAULTS = { enabled: true, volume: 70 }
+
+    function loadQqSoundPrefs() {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(QQ_SOUND_PREFS_KEY) || 'null')
+        if (saved && typeof saved === 'object') {
+          return {
+            enabled: saved.enabled !== false,
+            volume: typeof saved.volume === 'number' && Number.isFinite(saved.volume)
+              ? Math.max(0, Math.min(100, Math.round(saved.volume)))
+              : QQ_SOUND_DEFAULTS.volume,
+          }
+        }
+      } catch {}
+      return { ...QQ_SOUND_DEFAULTS }
+    }
+
+    function saveQqSoundPrefs(prefs) {
+      try { window.localStorage.setItem(QQ_SOUND_PREFS_KEY, JSON.stringify(prefs)) } catch {}
+    }
+
+    function playQqSound(kind, prefs = loadQqSoundPrefs()) {
+      if (!prefs.enabled || prefs.volume <= 0) return
+      const src = kind === 'approval' ? QQ_SOUND_APPROVAL : QQ_SOUND_INCOMING
+      try {
+        const audio = new Audio(src)
+        const scale = kind === 'approval' ? 0.4 : 1
+        audio.volume = Math.max(0, Math.min(1, (prefs.volume / 100) * scale))
+        const playback = audio.play()
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {})
+      } catch {}
+    }
+
+    function QqSoundSettings() {
+      const h = React.createElement
+      const [prefs, setPrefs] = React.useState(loadQqSoundPrefs)
+      const update = (next) => {
+        setPrefs(next)
+        saveQqSoundPrefs(next)
+      }
+      return h('div', { className: 'qq-settings' },
+        h('h1', { className: 'qq-settings__title' }, '老 QQ 聊天窗'),
+        h('p', { className: 'qq-settings__intro' }, '设置老 QQ 聊天窗的回复与审核提示音。改动会立即保存在本机并生效。'),
+        h('section', { className: 'qq-settings__section' },
+          h('h2', { className: 'qq-settings__heading' }, '消息提示音'),
+          h('label', { className: 'qq-settings__check' },
+            h('input', {
+              type: 'checkbox',
+              checked: prefs.enabled,
+              onChange: (event) => update({ ...prefs, enabled: event.target.checked }),
+            }),
+            '启用提示音'
+          ),
+          h('div', { className: 'qq-settings__row' },
+            h('label', { htmlFor: 'qq-sound-volume' }, '音量'),
+            h('input', {
+              id: 'qq-sound-volume',
+              type: 'range',
+              min: 0, max: 100, step: 5,
+              value: prefs.volume,
+              'aria-label': '提示音音量',
+              onChange: (event) => update({ ...prefs, volume: Number(event.target.value) }),
+            }),
+            h('span', { className: 'qq-settings__value' }, prefs.volume + '%')
+          ),
+          h('div', { className: 'qq-settings__actions' },
+            h('button', {
+              type: 'button', className: 'qq-settings__button',
+              onClick: () => playQqSound('incoming', { ...prefs, enabled: true }),
+            }, '试听收到音'),
+            h('button', {
+              type: 'button', className: 'qq-settings__button',
+              onClick: () => playQqSound('approval', { ...prefs, enabled: true }),
+            }, '试听审核音')
+          )
+        ),
+        h('p', { className: 'qq-settings__hint' }, '收到 DeepSeek 正式回复时是五连「滴滴滴」，等待审核时是一声老 QQ 系统消息提示音。旧版 QQ 没有单独的发送提示音，因此发送不出声。音量默认 70%。')
+      )
+    }
+
+
+
+
+    return {
+      inject: ['slots'],
+      apply(ctx) {
+        ctx.slots.inject('settings.section', () => ctx.slots.register({
+          name: 'settings.section', id: 'qq-chat-sound', order: 36, label: () => '老 QQ 聊天窗',
+        }, QqSoundSettings))
+
+        ctx.effect(() => {
+          const root = document.documentElement
+          root.dataset.dshQqChat = ''
+          const style = document.createElement('style')
+          style.id = 'dsh-qq-chat-style'
+          style.textContent = CSS
+          document.head.append(style)
+          return () => {
+            style.remove()
+            delete root.dataset.dshQqChat
+          }
+        }, 'dsh-qq-chat: styles')
+
+        ctx.effect(() => {
+          let sendIntent = false
+          let awaitingTurn = null
+
+          const noteSendIntent = () => { sendIntent = true }
+
+          const onClick = (event) => {
+            const target = event.target
+            if (!(target instanceof Element)) return
+            const button = target.closest('[data-composer-card] button')
+            if (!button || button.disabled) return
+            const label = button.getAttribute('aria-label') || ''
+            if (/^(发送消息|Send message|排队发送|插话发送)$/i.test(label)) noteSendIntent()
+          }
+          const onKeyDown = (event) => {
+            if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
+            const target = event.target
+            if (!(target instanceof Element) || !target.closest('[data-composer-input]')) return
+            if (!(target.textContent || '').trim()) return
+            const primary = document.querySelector('[data-composer-card] button[class*="_primary"]')
+            const label = primary ? (primary.getAttribute('aria-label') || '') : ''
+            if (/停止|stop/i.test(label)) return
+            noteSendIntent()
+          }
+          const seenApprovals = new Set()
+          const considerApproval = (el) => {
+            const key = el.getAttribute('data-approval-key')
+            if (!key || seenApprovals.has(key)) return
+            seenApprovals.add(key)
+            playQqSound('approval')
+          }
+
+          const considerFlow = (el) => {
+            const kind = el.getAttribute('data-chat-flow-kind')
+            if (!kind) return
+            if (kind === 'user' || kind === 'steering') {
+              if (!sendIntent) return
+              sendIntent = false
+              awaitingTurn = el.getAttribute('data-chat-turn') || ''
+            } else if (kind === 'assistant-step' && el.getAttribute('data-chat-group-part') === 'response') {
+              if (awaitingTurn === null) return
+              const turn = el.getAttribute('data-chat-turn')
+              if (turn && awaitingTurn && turn !== awaitingTurn) return
+              awaitingTurn = null
+              playQqSound('incoming')
+            }
+          }
+          const observer = new MutationObserver((records) => {
+            for (const record of records) {
+              if (record.type === 'attributes' && record.target instanceof Element) {
+                considerFlow(record.target)
+                considerApproval(record.target)
+              }
+              for (const node of record.addedNodes) {
+                if (!(node instanceof Element)) continue
+                if (node.matches('[data-chat-flow-kind]')) considerFlow(node)
+                for (const flow of node.querySelectorAll('[data-chat-flow-kind]')) considerFlow(flow)
+                if (node.matches('[data-approval-key]')) considerApproval(node)
+                for (const approval of node.querySelectorAll('[data-approval-key]')) considerApproval(approval)
+              }
+            }
+          })
+          observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-chat-group-part', 'data-approval-key'] })
+          document.addEventListener('click', onClick, true)
+          document.addEventListener('keydown', onKeyDown, true)
+          return () => {
+            observer.disconnect()
+            document.removeEventListener('click', onClick, true)
+            document.removeEventListener('keydown', onKeyDown, true)
+          }
+        }, 'dsh-qq-chat: message sounds')
+      },
+    }
+    })()
+
+    return {
+      inject: Array.from(new Set([...(xpPlugin.inject ?? []), ...(qqPlugin.inject ?? [])])),
+      apply(ctx) {
+        xpPlugin.apply(ctx)
+        qqPlugin.apply(ctx)
+      },
+    }
   },
-});
+})

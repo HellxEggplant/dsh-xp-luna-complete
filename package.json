@@ -1,8 +1,8 @@
 {
   "name": "dsh-xp-luna-complete",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Windows XP Luna skin for the DeepSeek Harness Web UI, bundled with the Fusion Pixel 12px proportional font in one install.",
+  "description": "Windows XP Luna theme, Fusion Pixel 12px font and an old QQ chat window in one install for DeepSeek Harness.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,7 +20,11 @@
     "windows-xp",
     "luna",
     "wallpaper",
-    "pixel-font"
+    "pixel-font",
+    "old-qq-chat",
+    "qq",
+    "chat-window",
+    "sounds"
   ],
   "exports": {
     ".": "./index.js",
@@ -43,7 +47,13 @@
     "CREDITS.md",
     "README.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "docs",
+    "avatar-user.webp",
+    "avatar-deepseek.webp",
+    "qq-incoming.mp3",
+    "qq-approval.mp3",
+    "SOUND-CREDITS.md"
   ],
   "dsh": {
     "bundle": {

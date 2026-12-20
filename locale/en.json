@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "XP Luna theme with pixel font",
-    "description": "Turns the Web UI into a Windows XP desktop: a Luna blue taskbar sidebar, a blue titlebar, a glass window and beige XP surfaces, plus the bundled Fusion Pixel 12px font that applies while the skin is active. The wallpaper is imported locally (none is bundled). Light mode only; dark mode keeps the built-in palette."
+    "title": "XP Luna theme with pixel font and old QQ chat window",
+    "description": "Turns the Web UI into a Windows XP desktop: a Luna blue taskbar sidebar, blue titlebar, glass window, beige surfaces and Fusion Pixel 12px font, plus an old QQ chat window with avatars, bubbles, composer and sounds. Import the wallpaper locally. Light mode only."
   }
 }
