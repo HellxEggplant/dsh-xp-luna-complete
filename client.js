@@ -1183,15 +1183,35 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
   filter: drop-shadow(1px 1px 0 #1E661C);
   pointer-events: none;
 }
-div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""] > nav [data-xp-all-programs][aria-expanded="true"]::after { transform: rotate(90deg); margin-top: -6px; }
 
 /* Closed: the workspace header is gone and only the left-column All
    Programs button is visible. Open: the normal compact toolbar returns. */
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) { display: none !important; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] { height: 28px; padding-left: 4px; gap: 2px; justify-content: flex-start; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_sectionLabel"] { font-size: 11px; font-weight: 700; }
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_sectionLabel"]::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  vertical-align: -1px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid #49A63A;
+  filter: drop-shadow(0.5px 0.5px 0 #1E661C);
+}
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header][data-xp-workspaces-open] [class*="_iconButton"] { width: 22px; height: 22px; }
 div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-workspace-header]:not([data-xp-workspaces-open]) + [data-sidebar-list-area] { display: none !important; }
+
+/* Opening 所有项目 retracts the left column all the way and lets the
+   workspace/session list use the full sidebar width (XP All Programs). */
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""]:has([data-sidebar-workspace-header][data-xp-workspaces-open]) {
+  grid-template-columns: 0 minmax(0, 1fr) !important;
+}
+div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child [data-sidebar-scrollport=""]:has([data-sidebar-workspace-header][data-xp-workspaces-open]) > nav {
+  display: none !important;
+}
 
 /* Bottom bar: the old Start menu's blue log-off band, carrying the DSH
    settings/profile seat. */
@@ -1653,15 +1673,17 @@ div:has(> [data-shell-overlay]):not([data-sidebar-collapsed]) > div:first-child 
               button = document.createElement('button')
               button.type = 'button'
               button.setAttribute('data-xp-all-programs', '')
-              button.textContent = '工作区'
               nav.appendChild(button)
             }
+            if (button.textContent !== '所有项目') button.textContent = '所有项目'
             button.setAttribute('aria-expanded', open ? 'true' : 'false')
           }
           const sync = () => {
             for (const header of document.querySelectorAll('[data-sidebar-workspace-header]')) {
               if (open) header.setAttribute('data-xp-workspaces-open', '')
               else header.removeAttribute('data-xp-workspaces-open')
+              const label = header.querySelector('[class*="_sectionLabel"]')
+              if (label !== null && label.textContent !== '所有项目') label.textContent = '所有项目'
             }
             ensureProgramsButton()
           }
